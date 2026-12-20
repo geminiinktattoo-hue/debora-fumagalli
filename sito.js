@@ -3,7 +3,7 @@ const $=q=>document.querySelector(q);
 const all=q=>[...document.querySelectorAll(q)];
 const icon=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 const work={
- labbra:{label:'Labbra',detail:'Trucco permanente delle labbra',alts:['Rosso profondo dal contorno definito','Rosa intenso con finitura lucida','Rosa malva in luce naturale','Rosa luminoso, vista di tre quarti','Labbra rosso rubino','Rosa tenue dal profilo naturale','Rosso vivo, dettaglio del contorno','Rosa naturale, vista frontale','Rosa lucido, vista frontale','Rosa caldo con arco di Cupido definito','Rosa cipria','Dettaglio della forma delle labbra','Labbra dai toni caldi','Rosa delicato, vista di tre quarti','Rosa freddo','Rosa chiaro naturale']},
+ labbra:{label:'Labbra',detail:'Trucco permanente delle labbra',alts:['Rosso profondo dal contorno definito','Rosa intenso con finitura lucida','Rosa malva in luce naturale','Rosa luminoso, vista di tre quarti','Labbra rosso rubino','Rosa tenue dal profilo naturale','Rosso vivo, dettaglio del contorno','Rosa naturale, vista frontale','Rosa lucido, vista frontale']},
  sopracciglia:{label:'Sopracciglia',detail:'Dermopigmentazione delle sopracciglia',alts:['Dettaglio dell’arco e della coda','Sfumatura del sopracciglio','Arco definito, occhio chiuso','Pettinatura del sopracciglio con scovolino nero','Dettaglio della sfumatura e dei peli','Dettaglio del sopracciglio con scovolino rosa','Definizione dell’arco, vista ravvicinata']},
  ciglia:{label:'Ciglia',detail:'Laminazione delle ciglia',alts:['Curvatura delle ciglia su occhio azzurro','Ciglia sollevate su occhio nocciola','Laminazione su occhio verde','Laminazione e curvatura delle punte','Ciglia a ventaglio su occhio azzurro']}
 };
