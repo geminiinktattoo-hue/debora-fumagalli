@@ -11,6 +11,120 @@
   <link rel="preload" href="debora.webp?v=2" as="image">
   <link rel="stylesheet" href="stile.css?v=3">
   <script defer src="sito.js?v=3"></script>
+  <style>
+    #df-consent[hidden]{display:none}
+    #df-consent{position:fixed;z-index:110;bottom:max(14px,env(safe-area-inset-bottom));right:clamp(12px,3vw,40px);width:min(420px,100% - 24px);max-height:85vh;overflow:auto;background:var(--ivory);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 38px #23160624;padding:20px 22px;font:400 .94rem/1.48 var(--sans)}
+    #df-consent h2{color:inherit;font:400 1.65rem/1.15 var(--serif);letter-spacing:normal;margin:0 0 8px}
+    #df-details{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+    .df-choices{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 0}
+    .df-choices button{flex:1 1 92px;min-height:44px;padding:8px 12px;border:1px solid var(--gold);border-radius:4px;color:var(--ink);background:var(--ivory);font:500 .97rem/1.25 var(--sans)}
+    .df-choices button:is(:hover,:focus-visible){background:var(--ink);color:var(--ivory)}
+    #policy{overflow-y:auto;overscroll-behavior:contain;max-height:88vh;max-height:88dvh;padding:clamp(18px,5vw,32px)}
+    #policy #closePolicy{background:var(--ivory);position:sticky;top:0}
+    #policy #privacy-title{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.15;padding-right:44px}
+    #df-status{font-weight:600;color:var(--gold)}
+    @media(max-width:480px){#df-consent{right:12px;padding:16px;font-size:.9rem}.foot-line{flex-wrap:wrap}.foot-line button{white-space:nowrap}}
+  </style>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const id = '2601201520353240';
+    const key = 'debora-fumagalli:pixel:v1';
+    const banner = document.getElementById('df-consent');
+    const policy = document.getElementById('policy');
+    const status = document.getElementById('df-status');
+    let memory = null, loading = false, loaded = false, initialized = false;
+    let enabled = false, viewed = false, timer, pending = [];
+    function readChoice() {
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem(key)); } catch (_) {}
+      const entry = memory || saved;
+      if (!entry || !Number.isFinite(entry.until) || entry.until <= Date.now()) return null;
+      return ['yes','no'].includes(entry.choice) ? entry : null;
+    }
+    function allowed() { return readChoice()?.choice === 'yes'; }
+    function ready() {
+      loading = false;
+      if (typeof window.fbq?.callMethod !== 'function') return unavailable();
+      loaded = true;
+      if (!enabled || !allowed()) return;
+      if (!initialized) {
+        window.fbq('set', 'autoConfig', false, id);
+        window.fbq('init', id);
+        initialized = true;
+      }
+      window.fbq('consent', 'grant');
+      if (!viewed) {
+        viewed = true;
+        window.fbq('trackSingle', id, 'PageView');
+      }
+      for (const event of pending) window.fbq('trackSingleCustom', id, event);
+      pending = [];
+      status.textContent = 'Consenso attivo. Pixel di Meta caricato.';
+    }
+    function unavailable() {
+      loading = false;
+      pending = [];
+      if (enabled) status.textContent = 'Consenso attivo. Pixel di Meta non disponibile in questo browser.';
+    }
+    function start() {
+      if (loaded) return ready();
+      if (loading) return;
+      if (window.fbq) return unavailable();
+      loading = true;
+      status.textContent = 'Consenso attivo. Caricamento del Pixel di Meta…';
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.onload=ready;t.onerror=unavailable;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+    }
+    function sync() {
+      const pref = readChoice();
+      banner.hidden = !!pref;
+      clearTimeout(timer);
+      if (pref) timer = setTimeout(sync, Math.min(2147480000, Math.max(100, pref.until - Date.now())));
+      const on = pref?.choice === 'yes';
+      if (!on) {
+        if (enabled && initialized) window.fbq('consent', 'revoke');
+        enabled = false;
+        pending = [];
+        status.textContent = pref ? 'Cookie pubblicitari rifiutati. Pixel di Meta disattivato.' : 'Pixel di Meta disattivato. Puoi scegliere qui.';
+      } else if (!enabled) {
+        enabled = true;
+        start();
+      }
+    }
+    document.getElementById('df-details').onclick = () => { policy.showModal(); policy.scrollTop = 0; };
+    policy.addEventListener('close', () => { policy.scrollTop = 0; });
+    for (const button of document.querySelectorAll('[data-df-choice]')) {
+      button.onclick = () => {
+        const expiry = new Date();
+        expiry.setMonth(expiry.getMonth() + 6);
+        memory = {choice:button.dataset.dfChoice, until:expiry.getTime()};
+        try { localStorage.setItem(key, JSON.stringify(memory)); memory = null; } catch (_) {}
+        sync();
+        if (policy.open) policy.close();
+      };
+    }
+    document.addEventListener('click', e => {
+      if (!e.isTrusted || !enabled || !allowed()) return;
+      const link = e.target.closest('a[href]');
+      if (!link) return;
+      const event = link.protocol === 'tel:' ? 'PhoneClick' : link.origin === 'https://wa.me' ? 'WhatsAppClick' : null;
+      if (!event) return;
+      if (initialized) window.fbq('trackSingleCustom', id, event);
+      else if (loading) pending.push(event);
+    }, true);
+    window.addEventListener('storage', e => { if (e.key === key || e.key === null) {memory = null; sync();} });
+    window.addEventListener('pageshow', sync);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+    sync();
+  });
+  </script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -117,7 +231,7 @@
       </div>
       <address><a href="https://www.google.com/maps/search/?api=1&amp;query=Via%20Nuova%20Valassina%208%2C%2022046%20Merone%20CO%2C%20Italia" target="_blank" rel="noopener noreferrer"><svg><use href="#pin"/></svg><span><strong>Or Noir Tattoo Como</strong>Via Nuova Valassina, 8<br>22046 Merone (CO)<u>Apri su Google Maps</u></span></a></address>
    </div>
-   <div class="foot-line"><a href="#profilo" aria-label="Torna all'inizio"><img src="df.svg" width="50" height="40" alt="DF"></a><span>© Debora Fumagalli</span><button id="privacy" type="button">Privacy</button></div>
+   <div class="foot-line"><a href="#profilo" aria-label="Torna all'inizio"><img src="df.svg" width="50" height="40" alt="DF"></a><span>© Debora Fumagalli</span><button id="privacy" type="button">Privacy e cookie</button></div>
  </div>
 </footer>
 <dialog id="viewer" aria-label="Galleria a schermo intero">
@@ -126,8 +240,18 @@
   <div class="light-bottom"><button class="circle" aria-label="Immagine precedente" id="goBack"><svg><use href="#back"/></svg></button><div class="shot" aria-live="polite"><strong id="caption"></strong><span id="note"></span></div><button class="circle" aria-label="Immagine successiva" id="goNext"><svg><use href="#next"/></svg></button></div>
 </dialog>
 <dialog id="policy" aria-labelledby="privacy-title"><button class="circle" aria-label="Chiudi informativa" id="closePolicy"><svg><use href="#cross"/></svg></button>
-<h2 id="privacy-title">Privacy</h2>
-<p>Questo portfolio non utilizza cookie pubblicitari, strumenti di analisi o moduli di raccolta dati. Per mostrare le pagine, il servizio di hosting può trattare dati tecnici di connessione.</p>
+<h2 id="privacy-title">Privacy e cookie</h2>
+<p id="df-status" role="status">Pixel di Meta disattivato.</p>
+<div class="df-choices"><button type="button" data-df-choice="no">Rifiuta</button><button type="button" data-df-choice="yes">Accetta</button></div>
+<p>Solo con il tuo consenso, Debora Fumagalli usa il Pixel di Meta per misurare l’efficacia delle inserzioni. Meta Platforms Ireland riceve la visita alla pagina e gli eventuali clic sui pulsanti WhatsApp e telefono, insieme a dati tecnici come l’indirizzo IP, l’URL della pagina, il tipo di browser e gli identificativi dei cookie. Il sito non invia al Pixel il testo dei messaggi o il contenuto delle chiamate.</p>
+<p>Meta può utilizzare cookie pubblicitari come _fbp e _fbc e associare l’attività al tuo account per la pubblicità personalizzata. Consulta le informative di Meta su <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">privacy</a> e <a href="https://www.facebook.com/privacy/policies/cookies/" target="_blank" rel="noopener noreferrer">cookie</a>.</p>
+<p>Il sito ricorda la scelta in questo browser per sei mesi, se la memoria locale è disponibile. Puoi cambiarla in qualsiasi momento da “Privacy e cookie” a fondo pagina. Scegliendo “Rifiuta” interrompi i nuovi invii dal sito. Puoi cancellare i cookie già memorizzati dalle impostazioni del browser.</p>
+<p>Per mostrare le pagine, il servizio di hosting può trattare dati tecnici di connessione.</p>
 <p>I collegamenti a WhatsApp, Instagram e Google Maps aprono servizi esterni, che applicano le loro informative sulla privacy. Quando mi contatti, utilizzo i dati che mi comunichi per rispondere alla tua richiesta e organizzare l’appuntamento.</p>
 <p>Per informazioni sui tuoi dati puoi scrivere a Debora Fumagalli all’indirizzo <a href="mailto:deborafumagalli@outlook.it">deborafumagalli@outlook.it</a>.</p></dialog>
+<section id="df-consent" aria-labelledby="df-title" hidden>
+  <h2 id="df-title">Cookie e privacy</h2>
+  <p>Se accetti, uso il Pixel di Meta e i cookie pubblicitari per misurare le visite e i clic su WhatsApp e telefono. Puoi rifiutare e usare tutto il sito. <button id="df-details" type="button" aria-haspopup="dialog">Informativa e preferenze</button></p>
+  <div class="df-choices"><button type="button" data-df-choice="no">Rifiuta</button><button type="button" data-df-choice="yes">Accetta</button></div>
+</section>
 </body></html>
