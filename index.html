@@ -24,6 +24,17 @@
     #policy #privacy-title{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.15;padding-right:44px}
     #df-status{font-weight:600;color:var(--gold)}
     @media(max-width:480px){#df-consent{right:12px;padding:16px;font-size:.9rem}.foot-line{flex-wrap:wrap}.foot-line button{white-space:nowrap}}
+    .foot-line .df-legal{min-width:0;line-height:1.55;flex:1}
+    .df-legal .df-identity{display:flex;flex-wrap:wrap;gap:0 1.2em;color:var(--ivory)}
+    .df-legal .df-vat{white-space:nowrap;font-variant-numeric:tabular-nums}
+    .df-legal .df-office{margin-top:3px;text-wrap:pretty}
+    .foot-line #privacy{white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+    @media(max-width:760px){
+      footer .foot-line{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:start;gap:2px 14px}
+      .foot-line .df-identity{display:block}
+      .foot-line .df-vat{display:block}
+      .foot-line #privacy{grid-column:2;justify-self:start;margin:0;min-height:44px}
+    }
   </style>
   <script>
   document.addEventListener('DOMContentLoaded', () => {
@@ -229,9 +240,12 @@
         <a href="mailto:deborafumagalli@outlook.it"><svg><use href="#mail"/></svg>deborafumagalli@outlook.it</a>
         <a href="https://www.instagram.com/deborafumagalli_pmu/" target="_blank" rel="noopener noreferrer"><svg><use href="#ig"/></svg>@deborafumagalli_pmu</a>
       </div>
-      <address><a href="https://www.google.com/maps/search/?api=1&amp;query=Via%20Nuova%20Valassina%208%2C%2022046%20Merone%20CO%2C%20Italia" target="_blank" rel="noopener noreferrer"><svg><use href="#pin"/></svg><span><strong>Or Noir Tattoo Como</strong>Via Nuova Valassina, 8<br>22046 Merone (CO)<u>Apri su Google Maps</u></span></a></address>
+      <address><a href="https://www.google.com/maps/search/?api=1&amp;query=Via%20Nuova%20Valassina%208%2C%2022046%20Merone%20CO%2C%20Italia" target="_blank" rel="noopener noreferrer"><svg><use href="#pin"/></svg><span><strong>Or Noir Tattoo Como</strong>Studio per gli appuntamenti<br>Via Nuova Valassina, 8<br>22046 Merone (CO)<u>Apri su Google Maps</u></span></a></address>
    </div>
-   <div class="foot-line"><a href="#profilo" aria-label="Torna all'inizio"><img src="df.svg" width="50" height="40" alt="DF"></a><span>© Debora Fumagalli</span><button id="privacy" type="button">Privacy e cookie</button></div>
+   <div class="foot-line"><a href="#profilo" aria-label="Torna all'inizio"><img src="df.svg" width="50" height="40" alt="DF"></a><div class="df-legal">
+     <p class="df-identity"><span>© Debora Fumagalli</span><span class="df-vat">P. IVA 04212850137</span></p>
+     <p class="df-office">Sede legale · Via XXV Aprile 3, 23888 La Valletta Brianza (LC)</p>
+   </div><button id="privacy" type="button">Privacy e cookie</button></div>
  </div>
 </footer>
 <dialog id="viewer" aria-label="Galleria a schermo intero">
@@ -248,7 +262,8 @@
 <p>Il sito ricorda la scelta in questo browser per sei mesi, se la memoria locale è disponibile. Puoi cambiarla in qualsiasi momento da “Privacy e cookie” a fondo pagina. Scegliendo “Rifiuta” interrompi i nuovi invii dal sito. Puoi cancellare i cookie già memorizzati dalle impostazioni del browser.</p>
 <p>Per mostrare le pagine, il servizio di hosting può trattare dati tecnici di connessione.</p>
 <p>I collegamenti a WhatsApp, Instagram e Google Maps aprono servizi esterni, che applicano le loro informative sulla privacy. Quando mi contatti, utilizzo i dati che mi comunichi per rispondere alla tua richiesta e organizzare l’appuntamento.</p>
-<p>Per informazioni sui tuoi dati puoi scrivere a Debora Fumagalli all’indirizzo <a href="mailto:deborafumagalli@outlook.it">deborafumagalli@outlook.it</a>.</p></dialog>
+<p><strong>Debora Fumagalli</strong> · P. IVA 04212850137<br>Sede legale · Via XXV Aprile 3, 23888 La Valletta Brianza (LC)</p>
+<p>Per informazioni sui tuoi dati puoi scrivere a <a href="mailto:deborafumagalli@outlook.it">deborafumagalli@outlook.it</a>.</p></dialog>
 <section id="df-consent" aria-labelledby="df-title" hidden>
   <h2 id="df-title">Cookie e privacy</h2>
   <p>Se accetti, uso il Pixel di Meta e i cookie pubblicitari per misurare le visite e i clic su WhatsApp e telefono. Puoi rifiutare e usare tutto il sito. <button id="df-details" type="button" aria-haspopup="dialog">Informativa e preferenze</button></p>
